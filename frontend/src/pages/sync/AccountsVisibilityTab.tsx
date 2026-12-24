@@ -10,11 +10,14 @@ import { Text } from '@astryxdesign/core/Text'
 import { useAllAccounts, useToggleAccountVisibility, useAccountTree } from '@/features/accounts/hooks'
 import { useMoney } from '@/hooks/use-money'
 import { extractErrorMessage } from '@/lib/errors'
+import { formatDate } from '@/lib/utils'
 import type { Account } from '@/types/api'
 
 /**
  * The "Shown accounts" page: every account, grouped by the provider it comes from, each with the
- * switch that shows it in the app or not. A hidden account still syncs.
+ * switch that shows it in the app or not. A hidden account still syncs. Under the balance, whether
+ * the account was created by hand or synced, and when: connecting a bank whose accounts were first
+ * typed in leaves two rows with the same name and balance, and only this tells them apart.
  *
  * A switch moves the moment it is pressed, as in the last step of adding a bank: waiting for the
  * save and the refetch behind it leaves it in place for a second, which reads as a press that did
@@ -63,6 +66,11 @@ export function AccountsVisibilityTab() {
   }
   const providers = [...new Set([...byProvider.keys(), ...walletsByProvider.keys()])].sort()
 
+  const origin = (account: Account) =>
+    t(account.isManual ? 'sync.visibility.createdByHand' : 'sync.visibility.addedBySync', {
+      date: formatDate(account.createdAt),
+    })
+
   const row = (account: Account, pocket = false) => (
     <ListItem
       key={account.id}
@@ -71,7 +79,12 @@ export function AccountsVisibilityTab() {
       // Nodes, not strings: Astryx cuts a string label or description on one line.
       label={<span>{account.name}</span>}
       // The balance in the account's own currency, as its bank shows it.
-      description={<span>{money.amount(account.currentBalance, account.currency)}</span>}
+      description={
+        <span className="flex flex-col">
+          <span>{money.amount(account.currentBalance, account.currency)}</span>
+          {account.createdAt && <span className="text-xs">{origin(account)}</span>}
+        </span>
+      }
       endContent={
         <Switch
           label={t('addAccount.chooseAccounts.show', { name: account.name })}

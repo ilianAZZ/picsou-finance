@@ -2128,6 +2128,8 @@
       "title": "Shown accounts",
       "description": "Choose which accounts appear in app. A hidden account keeps syncing normally — it's just removed from display.",
       "manualGroup": "Manual",
+      "createdByHand": "Created by hand on {{date}}",
+      "addedBySync": "Synced, added on {{date}}",
       "none": "No account yet: add one from the Accounts page."
     },
     "actual": {

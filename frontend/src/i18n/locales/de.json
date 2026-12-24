@@ -1699,6 +1699,8 @@
       "title": "Angezeigte Konten",
       "description": "Wähle, welche Konten in der App angezeigt werden. Ein ausgeblendetes Konto wird weiterhin normal synchronisiert — es wird nur aus der Anzeige entfernt.",
       "manualGroup": "Manuell",
+      "createdByHand": "Von Hand angelegt am {{date}}",
+      "addedBySync": "Synchronisiert, hinzugefügt am {{date}}",
       "none": "Noch kein Konto: Fügen Sie eines auf der Seite Konten hinzu."
     },
     "actual": {

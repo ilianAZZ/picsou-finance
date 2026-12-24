@@ -13,10 +13,11 @@ const { apiGet, apiPut, toastError } = vi.hoisted(() => ({
 vi.mock('@/lib/api-client', () => ({ api: { get: apiGet, put: apiPut } }))
 vi.mock('sonner', () => ({ toast: { error: toastError } }))
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en', resolvedLanguage: 'en' } }),
+  useTranslation: () => ({ t: (key: string, values?: { date?: string }) => (values?.date ? `${key} ${values.date}` : key), i18n: { language: 'en', resolvedLanguage: 'en' } }),
 }))
 
 const { AccountsVisibilityTab } = await import('./AccountsVisibilityTab')
+const { formatDate } = await import('@/lib/utils')
 
 // Synthetic accounts: a wallet with one pocket at one provider, a manual account with none.
 const ACCOUNTS = [
@@ -55,6 +56,18 @@ describe('AccountsVisibilityTab', () => {
     expect(rows.map((text) => ['Wallet', 'Pocket', 'Cash box'].find((name) => text.includes(name)))).toEqual(['Wallet', 'Pocket', 'Cash box'])
     expect(switchFor('Wallet')).toBeChecked()
     expect(switchFor('Cash box')).not.toBeChecked()
+  })
+
+  it('tells apart two accounts with the same name and balance by their origin and date', async () => {
+    const twin = { name: 'Livret A', type: 'LIVRET_A', provider: 'Bank One', currency: 'EUR', currentBalance: 100, hidden: false, parentAccountId: null }
+    apiGet.mockResolvedValue({ data: [
+      { ...twin, id: 4, isManual: true, createdAt: '2026-01-05T12:00:00Z' },
+      { ...twin, id: 5, isManual: false, createdAt: '2026-03-20T12:00:00Z' },
+    ] })
+    renderTab()
+    const [byHand, synced] = (await screen.findAllByText('Livret A')).map((name) => name.closest('li') as HTMLElement)
+    expect(byHand).toHaveTextContent(`sync.visibility.createdByHand ${formatDate('2026-01-05T12:00:00Z')}`)
+    expect(synced).toHaveTextContent(`sync.visibility.addedBySync ${formatDate('2026-03-20T12:00:00Z')}`)
   })
 
   it('moves a switch at once and saves it', async () => {

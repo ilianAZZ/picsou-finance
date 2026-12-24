@@ -1699,6 +1699,8 @@
       "title": "Cuentas visibles",
       "description": "Elige qué cuentas aparecen en la aplicación. Una cuenta oculta sigue sincronizándose con normalidad — solo se retira de la pantalla.",
       "manualGroup": "Manual",
+      "createdByHand": "Creada a mano el {{date}}",
+      "addedBySync": "Sincronizada, añadida el {{date}}",
       "none": "Aún no hay cuentas: añada una desde la página Cuentas."
     },
     "actual": {

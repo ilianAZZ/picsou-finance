@@ -1,6 +1,6 @@
 # Feature: Account Visibility (hidden accounts)
 
-> Last updated: 2026-12-16
+> Last updated: 2026-12-24
 
 ## Context
 
@@ -83,7 +83,9 @@ any. It:
    plus standalone accounts, then re-groups by `account.provider` (falling back to
    `sync.visibility.manualGroup` for manual accounts) so the tab reads
    **provider → wallet → pockets**, one card per provider with the provider as its heading.
-3. Renders one list row per account: name, balance in the account's own currency, and an Astryx
+3. Renders one list row per account: name, balance in the account's own currency, whether it was
+   created by hand or synced and on which date (`isManual`, `createdAt`: connecting a bank whose
+   accounts were first typed in leaves two rows with the same name and balance), and an Astryx
    `Switch` (on when `!account.hidden`; a pocket is set in under its wallet). Toggling calls
    `useToggleAccountVisibility()`. The switch moves at once and holds the asked-for value until
    the list catches up, as the last step of adding a bank does (`ChooseAccounts`); a failed save
